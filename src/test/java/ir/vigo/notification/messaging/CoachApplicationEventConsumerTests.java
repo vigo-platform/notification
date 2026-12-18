@@ -1,6 +1,7 @@
 package ir.vigo.notification.messaging;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -148,7 +149,8 @@ class CoachApplicationEventConsumerTests {
     }
 
     private CoachApplicationEventConsumer consumer(BiConsumer<String, EmailContent> relay) {
-        return new CoachApplicationEventConsumer(new CoachApplicationEmailInbox(database), relay, REGISTRATION);
+        return new CoachApplicationEventConsumer(new CoachApplicationEmailInbox(database),
+                new AthleteInvitationEmailInbox(database), relay, REGISTRATION, Clock.systemUTC());
     }
 
     private static ConsumerRecord<byte[], byte[]> record(String key, String body) {

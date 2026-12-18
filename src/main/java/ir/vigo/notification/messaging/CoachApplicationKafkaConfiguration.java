@@ -1,6 +1,7 @@
 package ir.vigo.notification.messaging;
 
 import java.net.URI;
+import java.time.Clock;
 import java.util.HashMap;
 import java.util.List;
 import javax.sql.DataSource;
@@ -48,7 +49,8 @@ class CoachApplicationKafkaConfiguration {
             @Value("${notification.kafka.user-events.registration-url}") String registrationUrl) {
         // Depend on Flyway so Kafka cannot consume before the inbox table exists.
         return new CoachApplicationEventConsumer(new CoachApplicationEmailInbox(notificationDataSource),
-                smtp::deliver, registrationLink(registrationUrl));
+                new AthleteInvitationEmailInbox(notificationDataSource), smtp::deliver,
+                registrationLink(registrationUrl), Clock.systemUTC());
     }
 
     @Bean
@@ -94,7 +96,7 @@ class CoachApplicationKafkaConfiguration {
 
     static DefaultErrorHandler errorHandler() {
         var handler = new DefaultErrorHandler((record, exception) -> forRecord(log.atError(), record)
-                .log("Coach application email delivery attempts exhausted."),
+                .log("User email delivery attempts exhausted."),
                 new FixedBackOff(RETRY_DELAY_MS, FixedBackOff.UNLIMITED_ATTEMPTS)) {
             @Override
             public void handleOtherException(Exception exception, Consumer<?, ?> consumer,

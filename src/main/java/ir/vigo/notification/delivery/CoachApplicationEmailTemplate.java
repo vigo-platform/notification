@@ -1,9 +1,6 @@
 package ir.vigo.notification.delivery;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.time.Instant;
-import java.util.Base64;
 import java.util.Date;
 import java.util.Locale;
 import java.util.ResourceBundle;
@@ -11,16 +8,10 @@ import java.util.ResourceBundle;
 import com.ibm.icu.text.SimpleDateFormat;
 import com.ibm.icu.util.TimeZone;
 import com.ibm.icu.util.ULocale;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.web.util.HtmlUtils;
+
+import static ir.vigo.notification.delivery.BrandedEmailLayout.escape;
 
 public final class CoachApplicationEmailTemplate {
-    private static final String HTML = loadLayout();
-    private static final String LATIN_FONT = "'Avenir Next','Segoe UI',Arial,sans-serif";
-    private static final String PERSIAN_FONT = "Vazirmatn,'Geeza Pro',Tahoma,'Segoe UI',Arial,sans-serif";
-    private static final String VAZIRMATN = loadFont();
-    private static final EmailContent.InlineImage LOGO = new EmailContent.InlineImage(
-            "vigo-logo", new ClassPathResource("mail/vigo-logo.png"));
     private static final ResourceBundle.Control NO_LOCALE_FALLBACK =
             ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES);
 
@@ -52,10 +43,8 @@ public final class CoachApplicationEmailTemplate {
             details = rejectionDetails(reasonLabel, reason);
         }
 
-        String html = HTML.formatted(locale, english ? "ltr" : "rtl", english ? "left" : "right",
-                escape(copy.getString("category")), escape(title), escape(body), english ? "" : VAZIRMATN,
-                english ? LATIN_FONT : PERSIAN_FONT, details, escape(signature), LOGO.contentId(), english ? "right" : "left");
-        return new EmailContent(locale, subject, text + "\n\n" + signature, html, LOGO);
+        return BrandedEmailLayout.render(locale, subject, copy.getString("category"), title, body,
+                text, details, signature);
     }
 
     private static String deadline(Instant expiresAt, boolean english, String calendar) {
@@ -93,33 +82,5 @@ public final class CoachApplicationEmailTemplate {
                   </td></tr>
                 </table>
                 """.formatted(escape(label), escape(reason).replace("\n", "<br>"));
-    }
-
-    private static String escape(String value) {
-        return HtmlUtils.htmlEscape(value, StandardCharsets.UTF_8.name());
-    }
-
-    private static String loadLayout() {
-        try {
-            return new ClassPathResource("mail/coach-application.html").getContentAsString(StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            throw new IllegalStateException("Coach application email layout could not be loaded", e);
-        }
-    }
-
-    private static String loadFont() {
-        try {
-            var font = new ClassPathResource("mail/fonts/vazirmatn-arabic-wght-normal.woff2");
-            return """
-                    @font-face {
-                      font-family: Vazirmatn;
-                      src: url('data:font/woff2;base64,%s') format('woff2');
-                      font-weight: 100 900;
-                      font-display: swap;
-                    }
-                    """.formatted(Base64.getEncoder().encodeToString(font.getContentAsByteArray()));
-        } catch (IOException e) {
-            throw new IllegalStateException("Coach application email font could not be loaded", e);
-        }
     }
 }

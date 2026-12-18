@@ -13,11 +13,11 @@ Kafka v2 can ingest durable IN_APP notifications in an isolated synthetic
 environment. See the [v2 Kafka runbook](docs/notification-kafka-v2.md) for test
 configuration and the requirements for shared Development activation.
 
-## Coach application result emails
+## User event emails (coach applications and athlete invitations)
 
 Set `NOTIFICATION_KAFKA_USER_EVENTS_ENABLED=true` with the Kafka broker, SMTP
 relay and `NOTIFICATION_DB_*` settings in `.env.example`. Flyway creates the
-email inbox on startup. The consumer uses `user.events` and defaults to the
+email inbox tables on startup. The consumer uses `user.events` and defaults to the
 `vigo-notification-service-user-events` group. A new group reads from the
 configured offset reset policy, which defaults to `earliest`.
 
@@ -27,6 +27,17 @@ based on Asia/Tehran and includes the regular
 registration link (`NOTIFICATION_REGISTRATION_URL`, default
 `https://vigoapp.ir/register`). Rejection includes the review reason when
 provided in `data.reason`. The reason is kept out of service logs.
+
+`AthleteInvitationRequested` v1 from `user-service` uses that same consumer and
+SMTP relay. The Kafka key is the invitation's internal stream UUID
+(`aggregate_id`). Its `data` contains a positive numeric `invitation_id` and
+`generation`, `email`, a five-character uppercase alphanumeric `code`, and an
+ISO-8601 `expires_at` with a time zone. The email uses the same Vigo layout,
+in Persian, and displays the code and expiry in Tehran time. Expired events
+are skipped. The invitation inbox deduplicates by event ID and by
+(invitation ID, generation), without storing the code or email address.
+The producer must publish the direct fields; encrypted-only payloads are not
+supported. No additional environment variables are required.
 
 The service commits the `event_id` claim in PostgreSQL before submitting mail.
 It retries confirmed transient SMTP failures up to twice. An uncertain relay
