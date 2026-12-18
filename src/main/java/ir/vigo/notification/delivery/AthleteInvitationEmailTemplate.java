@@ -1,6 +1,7 @@
 package ir.vigo.notification.delivery;
 
 import java.io.IOException;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Date;
@@ -15,6 +16,7 @@ import org.springframework.core.io.ClassPathResource;
 import static ir.vigo.notification.delivery.BrandedEmailLayout.escape;
 
 public final class AthleteInvitationEmailTemplate {
+    private static final String INVITATION_URL = "https://vigoapp.ir/register/invitation";
     private static final String DETAILS = loadDetails();
     private static final ResourceBundle COPY = ResourceBundle.getBundle("mail.athlete-invitation", Locale.ROOT,
             ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES));
@@ -30,10 +32,12 @@ public final class AthleteInvitationEmailTemplate {
         String deadlineLabel = COPY.getString("deadline");
         String deadline = deadline(expiresAt);
         String safety = COPY.getString("safety");
+        String linkLabel = COPY.getString("link");
+        String invitationUrl = INVITATION_URL + "?invite_code=" + URLEncoder.encode(code, StandardCharsets.UTF_8);
         String text = String.join("\n\n", title, body, codeLabel + "\n" + code,
-                deadlineLabel + "\n" + deadline, safety);
+                deadlineLabel + "\n" + deadline, linkLabel + "\n" + invitationUrl, safety);
         String details = DETAILS.formatted(escape(codeLabel), escape(code), escape(deadlineLabel),
-                escape(deadline), escape(safety));
+                escape(deadline), escape(invitationUrl), escape(linkLabel), escape(safety));
         return BrandedEmailLayout.render("fa", subject, COPY.getString("category"), title, body,
                 text, details, COPY.getString("signature"));
     }

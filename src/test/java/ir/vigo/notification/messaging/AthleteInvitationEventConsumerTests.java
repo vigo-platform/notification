@@ -97,11 +97,18 @@ class AthleteInvitationEventConsumerTests {
         assertThat(sent).satisfiesExactly(first -> {
             assertThat(first.language()).isEqualTo("fa");
             assertThat(first.subject()).contains("دعوت‌نامه");
-            assertThat(first.text()).contains("کد دعوت\n" + CODE, "۲۹ آذر ۱۴۰۵، ۱۵:۳۰", "تیم ویگو");
+            String invitationUrl = "https://vigoapp.ir/register/invitation?invite_code=" + CODE;
+            assertThat(first.text()).contains("کد دعوت\n" + CODE, "۲۹ آذر ۱۴۰۵، ۱۵:۳۰", "تیم ویگو",
+                    "پذیرش دعوت و ثبت‌نام", invitationUrl);
             assertThat(first.html()).contains("dir=\"rtl\"", "dir=\"ltr\"", CODE,
-                    "۲۹ آذر ۱۴۰۵، ۱۵:۳۰", "cid:vigo-logo", "Vazirmatn", "#172f2a");
+                    "۲۹ آذر ۱۴۰۵، ۱۵:۳۰", "cid:vigo-logo", "Vazirmatn", "#172f2a",
+                    "href=\"" + invitationUrl + "\"", "پذیرش دعوت و ثبت‌نام");
             assertThat(first.inlineImage().resource().exists()).isTrue();
-        }, resend -> assertThat(resend.text()).contains("9ZYX0").doesNotContain(CODE));
+        }, resend -> {
+            String invitationUrl = "https://vigoapp.ir/register/invitation?invite_code=9ZYX0";
+            assertThat(resend.text()).contains("9ZYX0", invitationUrl).doesNotContain(CODE);
+            assertThat(resend.html()).contains("href=\"" + invitationUrl + "\"").doesNotContain("?invite_code=" + CODE);
+        });
         assertThat(output.getAll()).doesNotContain(EMAIL, CODE, "9ZYX0");
     }
 

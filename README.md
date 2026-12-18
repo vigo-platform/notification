@@ -33,7 +33,9 @@ SMTP relay. The Kafka key is the invitation's internal stream UUID
 (`aggregate_id`). Its `data` contains a positive numeric `invitation_id` and
 `generation`, `email`, a five-character uppercase alphanumeric `code`, and an
 ISO-8601 `expires_at` with a time zone. The email uses the same Vigo layout,
-in Persian, and displays the code and expiry in Tehran time. Expired events
+in Persian, and displays the code and expiry in Tehran time. Its signup link is
+`https://vigoapp.ir/register/invitation?invite_code=<code>` with the event code
+as a URL-encoded query parameter. Expired events
 are skipped. The invitation inbox deduplicates by event ID and by
 (invitation ID, generation), without storing the code or email address.
 The producer must publish the direct fields; encrypted-only payloads are not
