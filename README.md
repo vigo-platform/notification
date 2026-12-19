@@ -35,7 +35,11 @@ SMTP relay. The Kafka key is the invitation's internal stream UUID
 ISO-8601 `expires_at` with a time zone. The email uses the same Vigo layout,
 in Persian, and displays the code and expiry in Tehran time. Its signup link is
 `https://vigoapp.ir/register/invitation?invite_code=<code>` with the event code
-as a URL-encoded query parameter. Expired events
+as a URL-encoded query parameter. Both the HTML and plain-text alternatives
+also explain the manual vigoapp.ir → Get started → Enter coach code route,
+followed by email verification and the password step. The HTML has a visible
+signup button and a clickable homepage link that do not depend on images.
+Expired events
 are skipped. The invitation inbox deduplicates by event ID and by
 (invitation ID, generation), without storing the code or email address.
 The producer must publish the direct fields; encrypted-only payloads are not

@@ -83,6 +83,33 @@ class SmtpEmailDeliveryTests {
     }
 
     @Test
+    void athleteInvitationIncludesTheDirectLinkAndManualStepsInBothMimeAlternatives() throws Exception {
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor(); var relay = loopbackRelay()) {
+            var received = executor.submit(() -> exchange(relay, false, "250 accepted"));
+            String code = "7ABC9";
+            String link = "https://vigoapp.ir/register/invitation?invite_code=" + code;
+            var content = AthleteInvitationEmailTemplate.render(code, NOW.plusSeconds(3600));
+            delivery(relay, Clock.fixed(NOW, ZoneOffset.UTC)).deliver(RECIPIENT, content);
+            var message = new MimeMessage(Session.getInstance(new Properties()), new ByteArrayInputStream(
+                    received.get(5, TimeUnit.SECONDS).getBytes(StandardCharsets.US_ASCII)));
+
+            assertThat(message.getHeader("Content-Language", null)).isEqualTo("fa");
+            assertThat(message.isMimeType("multipart/alternative")).isTrue();
+            var alternatives = (MimeMultipart) message.getContent();
+            assertThat(alternatives.getBodyPart(0).isMimeType("text/plain")).isTrue();
+            String plain = alternatives.getBodyPart(0).getContent().toString();
+            assertThat(plain).contains(link, "https://vigoapp.ir", "شروع کنید", "وارد کردن کد مربی", code);
+            assertThat(alternatives.getBodyPart(1).isMimeType("multipart/related")).isTrue();
+            var htmlWithLogo = (MimeMultipart) alternatives.getBodyPart(1).getContent();
+            assertThat(htmlWithLogo.getBodyPart(0).isMimeType("text/html")).isTrue();
+            String html = htmlWithLogo.getBodyPart(0).getContent().toString();
+            assertThat(html).contains("href=\"" + link + "\"", "href=\"https://vigoapp.ir\"",
+                    "پذیرش دعوت و ثبت‌نام", "شروع کنید", "وارد کردن کد مربی", code, "cid:vigo-logo");
+            assertThat(htmlWithLogo.getBodyPart(1).getHeader("Content-ID")).containsExactly("<vigo-logo>");
+        }
+    }
+
+    @Test
     void relayUnavailableDuringConnectIsSafeToRetry() throws Exception {
         try (var executor = Executors.newVirtualThreadPerTaskExecutor(); var relay = loopbackRelay()) {
             var greeting = executor.submit(() -> {

@@ -100,9 +100,17 @@ class AthleteInvitationEventConsumerTests {
             String invitationUrl = "https://vigoapp.ir/register/invitation?invite_code=" + CODE;
             assertThat(first.text()).contains("کد دعوت\n" + CODE, "۲۹ آذر ۱۴۰۵، ۱۵:۳۰", "تیم ویگو",
                     "پذیرش دعوت و ثبت‌نام", invitationUrl);
+            assertThat(first.text()).containsSubsequence("مسیر جایگزین از طریق سایت",
+                    "۱. به وب‌سایت https://vigoapp.ir بروید.", "۲. روی «شروع کنید» کلیک کنید.",
+                    "۳. گزینهٔ «وارد کردن کد مربی» را انتخاب کنید.", "تکمیل پذیرش دعوت",
+                    "کد تأیید ارسال‌شده به ایمیل‌تان", "رمز عبور حساب جدید", "رمز عبور حساب فعلی");
             assertThat(first.html()).contains("dir=\"rtl\"", "dir=\"ltr\"", CODE,
                     "۲۹ آذر ۱۴۰۵، ۱۵:۳۰", "cid:vigo-logo", "Vazirmatn", "#172f2a",
                     "href=\"" + invitationUrl + "\"", "پذیرش دعوت و ثبت‌نام");
+            assertThat(first.html()).containsSubsequence("href=\"" + invitationUrl + "\"",
+                    "پذیرش دعوت و ثبت‌نام", "مسیر جایگزین از طریق سایت", "href=\"https://vigoapp.ir\"",
+                    "روی «شروع کنید» کلیک کنید.", "گزینهٔ «وارد کردن کد مربی» را انتخاب کنید.",
+                    "تکمیل پذیرش دعوت", "کد تأیید ارسال‌شده به ایمیل‌تان", "رمز عبور حساب جدید", "رمز عبور حساب فعلی");
             assertThat(first.inlineImage().resource().exists()).isTrue();
         }, resend -> {
             String invitationUrl = "https://vigoapp.ir/register/invitation?invite_code=9ZYX0";
